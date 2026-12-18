@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Schoolpro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-1: #667eea; --bg-2: #764ba2; --bg-3: #f093fb; --bg-4: #4facfe;
+    --panel: #fff; --shadow: 0 20px 50px rgba(0,0,0,0.25);
+    --text: #333; --text2: #666; --text3: #888; --text4: #999;
+    --s1: #f8f7fc; --s2: #f3f0fa; --s3: #faf9fe;
+    --s4: #fafafa; --s5: #f0f0f0; --s6: #f5f5f5; --input: #fff;
+    --b1: #e0e0e0; --b2: #e8e0f5; --b3: #f0f0f0; --b4: #d0c0e8;
+    --a1: #764ba2; --a2: #667eea; --at: #764ba2;
+    --ah: #f8f5fc; --aa: #f3f0fa;
+    --blue: #4a90e2; --amber: #d67e00;
+    --cur1: #e8f5e9; --cur2: #f1f8e9; --curc: #4caf50;
+    --nxt1: #fff8e1; --nxt2: #fffde7; --nxtc: #ff9800;
+    --rec1: #fff0f5; --rec2: #f3e5f5; --recc: #d81b60; --recb: #f8bbd0;
+    --sp1: #e8f5e9; --sp2: #f1f8e9; --spc: #2e7d32; --spb: #c8e6c9;
+    --hb: #fff; --hbd: #e0d0f0; --hc: #764ba2;
+    --ov: rgba(30,20,60,0.6);
+    --db: #ffe0e0; --dbh: #ff5252; --dc: #c00000; --dbd: #ffd0d0;
+    --diary: #e3f2fd; --diaryc: #1565c0;
+    --grn1: #4caf50; --grn2: #66bb6a;
+    --brand-color: #764ba2; --brand-glow: rgba(118,75,162,0.25);
+  }
+  [data-theme="dark"] {
+    --bg-1: #0f0f1e; --bg-2: #1a1235; --bg-3: #2a1a3e; --bg-4: #141e2e;
+    --panel: #1e1e2e; --shadow: 0 20px 50px rgba(0,0,0,0.6);
+    --text: #f0f0f0; --text2: #b0b0c0; --text3: #8888a0; --text4: #666680;
+    --s1: #2a2a3e; --s2: #32324a; --s3: #26263a;
+    --s4: #2a2a3e; --s5: #3a3a50; --s6: #32324a; --input: #26263a;
+    --b1: #3a3a50; --b2: #3a3a50; --b3: #32324a; --b4: #4a4a6a;
+    --a1: #8b5cf6; --a2: #a78bfa; --at: #a78bfa;
+    --ah: #2a2a3e; --aa: #32324a;
+    --blue: #60a5fa; --amber: #fbbf24;
+    --cur1: #1e3a25; --cur2: #1e4a2e; --curc: #4ade80;
+    --nxt1: #3a2a10; --nxt2: #4a3a15; --nxtc: #fbbf24;
+    --rec1: #3a1e2e; --rec2: #4a1e3e; --recc: #f472b6; --recb: #5a2e3e;
+    --sp1: #1e3a25; --sp2: #1e4a2e; --spc: #4ade80; --spb: #2e4a32;
+    --hb: #26263a; --hbd: #3a3a50; --hc: #a78bfa;
+    --ov: rgba(0,0,0,0.8);
+    --db: #4a1e2e; --dbh: #f472b6; --dc: #f472b6; --dbd: #5a2e3e;
+    --diary: #1e3a5a; --diaryc: #60a5fa;
+    --grn1: #2e7d32; --grn2: #4caf50;
+    --brand-color: #a78bfa; --brand-glow: rgba(167,139,250,0.35);
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(-45deg, var(--bg-1), var(--bg-2), var(--bg-3), var(--bg-4), var(--bg-2));
+    background-size: 400% 400%;
+    animation: bgMove 18s ease infinite;
+  }
+  @keyframes bgMove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  .widget {
+    background: var(--panel);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 25px;
+    max-width: 720px;
+    width: 100%;
+    animation: widgetIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transition: background-color 0.4s;
+  }
+  @keyframes widgetIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .widget.dragging {
+    outline: 3px dashed var(--at);
+    outline-offset: 8px;
+  }
+
+  /* ========= ЛОГОТИП — фикс ========= */
+  .header { text-align: center; margin-bottom: 18px; position: relative; }
+  .header h1 { font-size: 1.8em; line-height: 1.15; }
+  .header h1 .brand {
+    display: inline-block;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--brand-color);
+    text-shadow: 0 0 24px var(--brand-glow);
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+  }
+  .header p { color: var(--text3); font-size: 0.85em; margin-top: 5px; }
+
+  .controls {
+    position: absolute; top: 0; right: 0;
+    display: flex; gap: 6px; align-items: center;
+  }
+
+  .lang-select {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--b2);
+    background: var(--panel);
+    font-family: inherit;
+    font-size: 0.82em;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 12px rgba(118,75,162,0.12);
+    max-width: 130px;
+  }
+  .lang-select:hover { border-color: var(--at); color: var(--at); transform: translateY(-2px); }
+  .lang-select:focus { outline: none; border-color: var(--at); box-shadow: 0 0 0 3px rgba(118,75,162,0.15); }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--b2);
+    background: var(--panel);
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(118,75,162,0.12);
+    flex-shrink: 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .icon-btn:hover { transform: scale(1.1); border-color: var(--at); box-shadow: 0 6px 20px rgba(118,75,162,0.3); }
+  .icon-btn:active { transform: scale(0.9); }
+  .icon-btn.settings:hover { transform: rotate(180deg) scale(1.1); }
+  .icon-btn.diary:hover { transform: scale(1.15) translateY(-2px); border-color: var(--diaryc); background: var(--diary); }
+  .icon-btn.files:hover { transform: scale(1.15); border-color: var(--grn1); background: rgba(76,175,80,0.1); }
+  .icon-btn.install {
+    background: linear-gradient(135deg, var(--grn1), var(--grn2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(76,175,80,0.4);
+    display: none;
+    animation: pulseInstall 2s ease-in-out infinite;
+  }
+  .icon-btn.install.visible { display: flex; }
+  @keyframes pulseInstall {
+    0%, 100% { box-shadow: 0 4px 12px rgba(76,175,80,0.4); }
+    50% { box-shadow: 0 4px 20px rgba(76,175,80,0.7); }
+  }
+
+  .banner {
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    color: #fff; padding: 14px 18px; border-radius: 12px;
+    margin-bottom: 18px; font-size: 0.92em; line-height: 1.5;
+    position: relative; overflow: hidden;
+    animation: bannerIn 0.5s ease both;
+  }
+  .banner::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: bannerSweep 3s ease-in-out infinite;
+  }
+  @keyframes bannerSweep { 0%, 60% { left: -100%; } 100% { left: 100%; } }
+  @keyframes bannerIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  .banner .big { font-size: 1.12em; font-weight: 700; display: block; margin-bottom: 4px; }
+  .banner .sub { opacity: 0.95; font-size: 0.95em; }
+  .banner.muted { background: var(--s5); color: var(--text2); }
+  .banner.muted::before { display: none; }
+
+  .days { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  .day-btn {
+    padding: 8px 16px; border-radius: 10px; border: 2px solid var(--b1);
+    background: var(--s4); cursor: pointer; font-weight: 600; color: var(--text2);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 0.9em;
+  }
+  .day-btn:hover { border-color: var(--at); color: var(--at); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(118,75,162,0.2); }
+  .day-btn.active {
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    color: #fff; border-color: transparent;
+    box-shadow: 0 4px 16px rgba(118,75,162,0.45);
+    transform: translateY(-2px);
+  }
+  .day-btn:active { transform: scale(0.92); }
+
+  .day-title {
+    font-size: 1.2em; color: var(--at); margin-bottom: 15px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--b3); animation: titleIn 0.4s ease both;
+  }
+  @keyframes titleIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+  .lesson {
+    display: flex; align-items: flex-start; gap: 15px;
+    padding: 12px 15px; margin-bottom: 10px;
+    background: var(--s1); border-radius: 12px;
+    border-left: 4px solid var(--a1);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.35s ease;
+    animation: lessonIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    position: relative; overflow: hidden;
+  }
+  .lesson:nth-child(1) { animation-delay: 0.05s; }
+  .lesson:nth-child(2) { animation-delay: 0.10s; }
+  .lesson:nth-child(3) { animation-delay: 0.15s; }
+  .lesson:nth-child(4) { animation-delay: 0.20s; }
+  .lesson:nth-child(5) { animation-delay: 0.25s; }
+  .lesson:nth-child(6) { animation-delay: 0.30s; }
+  .lesson:nth-child(7) { animation-delay: 0.35s; }
+  .lesson:nth-child(8) { animation-delay: 0.40s; }
+  @keyframes lessonIn {
+    from { opacity: 0; transform: translateX(-40px) rotate(-2deg) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) rotate(0) scale(1); }
+  }
+  .lesson.clickable { cursor: pointer; }
+  .lesson.clickable:hover {
+    transform: translateX(6px) translateY(-2px) scale(1.01);
+    box-shadow: 0 8px 20px rgba(118,75,162,0.2);
+    background: var(--s2);
+  }
+  .lesson .num {
+    min-width: 28px; height: 28px; background: var(--a1); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.85em; flex-shrink: 0;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 6px rgba(118,75,162,0.35);
+  }
+  .lesson:hover .num { transform: rotate(360deg) scale(1.15); }
+  .lesson .info { flex: 1; min-width: 0; }
+  .lesson .subject { font-weight: 600; color: var(--text); font-size: 1em; }
+  .lesson .detail { color: var(--text2); font-size: 0.88em; margin-top: 4px; }
+  .lesson .detail.time { color: var(--blue); font-weight: 600; }
+  .lesson .detail.time::before { content: "🕐 "; }
+  .lesson .detail.hw { color: var(--amber); font-style: italic; }
+  .lesson .detail.hw::before { content: "📝 "; }
+
+  .lesson .hint {
+    font-size: 0.7em; color: var(--hc); background: var(--hb);
+    padding: 2px 8px; border-radius: 10px; margin-left: 8px; font-weight: 600;
+    border: 1px solid var(--hbd); white-space: nowrap; vertical-align: middle;
+  }
+  .lesson.recurring .hint { color: var(--recc); border-color: var(--recb); }
+
+  .live-countdown {
+    margin-top: 8px; padding: 6px 10px; border-radius: 8px;
+    font-weight: 700; font-size: 0.85em;
+    display: inline-flex; align-items: center; gap: 6px;
+    animation: countIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes countIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+  .live-countdown.green { background: rgba(76,175,80,0.15); color: #2e7d32; border: 1px solid rgba(76,175,80,0.35); }
+  .live-countdown.yellow { background: rgba(255,152,0,0.15); color: #e65100; border: 1px solid rgba(255,152,0,0.35); }
+  .live-countdown.red { background: rgba(244,67,54,0.15); color: #c62828; border: 1px solid rgba(244,67,54,0.4); animation: countIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both, urgentPulse 1.2s ease-in-out 0.4s infinite; }
+  .live-countdown.orange { background: rgba(255,152,0,0.15); color: #e65100; border: 1px solid rgba(255,152,0,0.35); }
+  @keyframes urgentPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244,67,54,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(244,67,54,0); }
+  }
+  [data-theme="dark"] .live-countdown.green { color: #4ade80; }
+  [data-theme="dark"] .live-countdown.yellow { color: #fbbf24; }
+  [data-theme="dark"] .live-countdown.red { color: #f87171; }
+  [data-theme="dark"] .live-countdown.orange { color: #fbbf24; }
+
+  .lesson.current {
+    background: linear-gradient(135deg, var(--cur1), var(--cur2));
+    border-left-color: var(--curc);
+    animation: lessonIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both, breathe 2.5s ease-in-out 0.5s infinite;
+  }
+  .lesson.current .num { background: var(--curc); }
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(76,175,80,0.25), 0 4px 12px rgba(76,175,80,0.15); }
+    50% { box-shadow: 0 0 0 8px rgba(76,175,80,0.08), 0 6px 24px rgba(76,175,80,0.3); }
+  }
+  .lesson.next {
+    background: linear-gradient(135deg, var(--nxt1), var(--nxt2));
+    border-left-color: var(--nxtc); box-shadow: 0 0 0 1px rgba(255,152,0,0.2);
+  }
+  .lesson.next .num { background: var(--nxtc); }
+  .lesson.recurring { background: linear-gradient(135deg, var(--rec1), var(--rec2)); border-left-color: var(--recc); }
+  .lesson.recurring .num { background: var(--recc); }
+  .lesson.recurring .detail.time { color: var(--recc); }
+  .lesson.sport { background: linear-gradient(135deg, var(--sp1), var(--sp2)); border-left-color: var(--spc); }
+  .lesson.sport .num { background: var(--spc); }
+  .lesson.sport .detail.time { color: var(--spc); }
+  .lesson.sport .hint { color: var(--spc); border-color: var(--spb); }
+
+  .empty { text-align: center; color: var(--text4); padding: 30px 20px; font-style: italic; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: var(--ov);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px; animation: overlayIn 0.25s ease;
+  }
+  .modal-overlay.open { display: flex; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--panel); border-radius: 18px; max-width: 480px; width: 100%;
+    max-height: 88vh; display: flex; flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7) rotate(-2deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px; border-bottom: 1px solid var(--b3); gap: 10px;
+  }
+  .modal-head h2 { font-size: 1.1em; color: var(--text); flex: 1; }
+  .modal-close {
+    border: none; background: var(--s5); width: 34px; height: 34px;
+    border-radius: 50%; cursor: pointer; font-size: 1em; color: var(--text2);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--recc); color: #fff; transform: rotate(90deg) scale(1.1); }
+  .modal-body { padding: 15px 20px 20px; overflow-y: auto; }
+
+  .modal-note {
+    font-size: 0.85em; color: var(--text2); margin-bottom: 12px;
+    padding: 10px 12px; background: var(--s4); border-radius: 8px;
+    border-left: 3px solid var(--at); line-height: 1.4;
+  }
+  .modal-note.recurring { border-left-color: var(--recc); }
+  .modal-note.sport { border-left-color: var(--spc); }
+  .modal-note.hw { border-left-color: var(--amber); }
+
+  .date-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; margin-bottom: 8px; border-radius: 10px;
+    background: var(--s4); border-left: 3px solid var(--b1);
+    animation: dateIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; gap: 10px;
+  }
+  .date-item:nth-child(1) { animation-delay: 0.03s; }
+  .date-item:nth-child(2) { animation-delay: 0.06s; }
+  .date-item:nth-child(3) { animation-delay: 0.09s; }
+  .date-item:nth-child(4) { animation-delay: 0.12s; }
+  .date-item:nth-child(5) { animation-delay: 0.15s; }
+  .date-item:nth-child(6) { animation-delay: 0.18s; }
+  @keyframes dateIn { from { opacity: 0; transform: translateX(-20px) scale(0.95); } to { opacity: 1; transform: translateX(0) scale(1); } }
+  .date-item:hover { background: var(--s6); transform: translateX(3px); }
+  .date-item.next { background: var(--aa); border-left-color: var(--at); box-shadow: 0 2px 8px rgba(118,75,162,0.15); }
+  .date-item.next.recurring { background: var(--rec1); border-left-color: var(--recc); box-shadow: 0 2px 8px rgba(216,27,96,0.15); }
+  .date-item.next.sport { background: var(--sp1); border-left-color: var(--spc); box-shadow: 0 2px 8px rgba(46,125,50,0.15); }
+  .date-item .di-day { font-weight: 700; color: var(--text); font-size: 0.95em; }
+  .date-item .di-weekday { font-size: 0.82em; color: var(--text3); margin-top: 2px; }
+  .date-item.next .di-day { color: var(--at); }
+  .date-item.next.recurring .di-day { color: var(--recc); }
+  .date-item.next.sport .di-day { color: var(--spc); }
+  .date-item .di-time { font-weight: 700; color: var(--blue); font-size: 0.9em; white-space: nowrap; margin-left: auto; text-align: right; flex-shrink: 0; }
+  .date-item.recurring .di-time { color: var(--recc); }
+  .date-item.sport .di-time { color: var(--spc); }
+  .date-item .di-time.hw-text { color: var(--amber); font-style: italic; font-weight: 600; font-size: 0.82em; max-width: 200px; white-space: normal; text-align: right; }
+  .date-item .di-badge {
+    display: inline-block; font-size: 0.68em; background: var(--a1); color: #fff;
+    padding: 2px 7px; border-radius: 8px; margin-left: 6px; vertical-align: middle;
+    animation: badgePulse 1.5s ease-in-out infinite;
+  }
+  .date-item.next.recurring .di-badge { background: var(--recc); }
+  .date-item.next.sport .di-badge { background: var(--spc); }
+  @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  .settings-modal { max-width: 560px; }
+  .settings-tabs { display: flex; gap: 6px; padding: 12px 20px 0; flex-wrap: wrap; border-bottom: 1px solid var(--b3); }
+  .settings-tab {
+    padding: 8px 14px; border: none; background: transparent; border-radius: 8px 8px 0 0;
+    cursor: pointer; font-weight: 600; color: var(--text3); font-size: 0.88em;
+    transition: all 0.2s; position: relative;
+  }
+  .settings-tab:hover { color: var(--at); background: var(--ah); }
+  .settings-tab.active { color: var(--at); background: var(--aa); }
+  .settings-tab.active::after {
+    content: ''; position: absolute; bottom: -1px; left: 8px; right: 8px; height: 2px;
+    background: linear-gradient(90deg, var(--a1), var(--a2)); border-radius: 2px;
+  }
+  .settings-tab.files-tab { color: var(--grn1); font-weight: 700; }
+  .settings-tab.files-tab:hover { background: rgba(76,175,80,0.1); }
+  .settings-tab.files-tab.active { color: #fff; background: linear-gradient(135deg, var(--grn1), var(--grn2)); }
+  .settings-tab.files-tab.active::after { display: none; }
+
+  .settings-content { padding: 15px 20px; overflow-y: auto; flex: 1; }
+  .settings-day-title { font-size: 1.1em; color: var(--at); margin-bottom: 12px; font-weight: 700; }
+  .settings-count {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 15px;
+    padding: 10px 14px; background: var(--s1); border-radius: 10px;
+  }
+  .settings-count span { font-weight: 600; color: var(--text); flex: 1; }
+  .count-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--a1);
+    color: #fff; font-size: 1.2em; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); line-height: 1;
+  }
+  .count-btn:hover { background: var(--a2); transform: scale(1.15) rotate(90deg); box-shadow: 0 4px 12px rgba(118,75,162,0.4); }
+  .count-btn:disabled { background: var(--b1); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .sl-card {
+    border: 1px solid var(--b2); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    background: var(--s3); transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .sl-card:hover { border-color: var(--b4); box-shadow: 0 4px 12px rgba(118,75,162,0.1); }
+  .sl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sl-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--a1); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+    font-size: 0.8em; flex-shrink: 0;
+  }
+  .sl-tag {
+    font-size: 0.75em; font-weight: 600; color: var(--at); background: var(--hb);
+    padding: 3px 9px; border-radius: 10px; border: 1px solid var(--hbd);
+  }
+  .sl-tag.recurring { color: var(--recc); border-color: var(--recb); }
+  .sl-tag.sport { color: var(--spc); border-color: var(--spb); }
+  .sl-delete {
+    margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: var(--db); color: var(--dc); cursor: pointer; font-size: 0.85em;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .sl-delete:hover { background: var(--dbh); color: #fff; transform: scale(1.2) rotate(15deg); }
+
+  .sl-field { margin-bottom: 8px; }
+  .sl-field label {
+    display: block; font-size: 0.75em; color: var(--text3); margin-bottom: 4px; font-weight: 600;
+  }
+  .sl-field input[type="text"], .sl-field input[type="time"], .sl-field select {
+    width: 100%; padding: 8px 10px; border: 1.5px solid var(--b1); border-radius: 8px;
+    font-size: 0.9em; font-family: inherit; background: var(--input); color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .sl-field input:focus, .sl-field select:focus {
+    outline: none; border-color: var(--at); box-shadow: 0 0 0 3px rgba(118,75,162,0.15);
+  }
+  .sl-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .sl-recurring-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: var(--s1); border-radius: 8px; margin-top: 8px;
+    cursor: pointer; user-select: none;
+  }
+  .sl-recurring-row input { display: none; }
+  .sl-recurring-box {
+    width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--b1);
+    background: var(--input); display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); flex-shrink: 0;
+    color: transparent; font-size: 0.85em; font-weight: 700;
+  }
+  .sl-recurring-row input:checked + .sl-recurring-box {
+    background: var(--recc); border-color: var(--recc); color: #fff; transform: scale(1.05);
+  }
+  .sl-recurring-label { font-size: 0.82em; font-weight: 600; color: var(--text2); }
+  .sl-recurring-row input:checked ~ .sl-recurring-label { color: var(--recc); }
+
+  .settings-add-btn {
+    width: 100%; padding: 10px; border: 2px dashed var(--b4); border-radius: 10px;
+    background: var(--s3); color: var(--at); font-weight: 600; cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 0.88em; margin-top: 5px;
+  }
+  .settings-add-btn:hover { background: var(--aa); border-color: var(--at); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(118,75,162,0.15); }
+
+  .settings-footer { display: flex; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--b3); flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 10px 18px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer;
+    font-size: 0.9em; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-family: inherit;
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn-save { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; box-shadow: 0 4px 12px rgba(118,75,162,0.35); }
+  .btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(118,75,162,0.5); }
+  .btn-cancel { background: var(--s5); color: var(--text2); }
+  .btn-cancel:hover { background: var(--b1); color: var(--text); }
+  .btn-reset { background: var(--db); color: var(--dc); border: 1.5px solid var(--dbd); font-size: 0.82em; }
+  .btn-reset:hover { background: var(--dbh); color: #fff; transform: translateY(-2px); }
+  .settings-footer .spacer { flex: 1; }
+
+  /* ==== ФАЙЛЫ / ПЕРЕНОС ==== */
+  .files-section { padding: 4px 0; }
+  .files-intro {
+    padding: 14px 16px;
+    background: linear-gradient(135deg, rgba(76,175,80,0.1), rgba(102,187,106,0.15));
+    border-radius: 12px; border-left: 4px solid var(--grn1);
+    font-size: 0.88em; color: var(--text); line-height: 1.5; margin-bottom: 16px;
+  }
+  .files-intro b { color: var(--grn1); }
+
+  .files-status {
+    padding: 10px 14px; background: var(--s4); border-radius: 8px;
+    font-size: 0.8em; color: var(--text3); line-height: 1.5;
+    margin-bottom: 12px; border-left: 3px solid var(--at);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .files-status.ok { border-left-color: var(--grn1); color: var(--text2); }
+  .files-status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--at); flex-shrink: 0;
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+  .files-status.ok .dot { background: var(--grn1); }
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .files-card {
+    background: var(--s1); border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; border: 1.5px solid var(--b2);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .files-card:hover { border-color: var(--b4); box-shadow: 0 4px 14px rgba(118,75,162,0.1); }
+  .files-card-title {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; color: var(--text); font-size: 1em; margin-bottom: 6px;
+  }
+  .files-card-icon { font-size: 1.4em; }
+  .files-card-desc {
+    font-size: 0.82em; color: var(--text3);
+    line-height: 1.45; margin-bottom: 12px;
+  }
+  .files-card-btn {
+    width: 100%; padding: 12px 18px;
+    background: linear-gradient(135deg, var(--grn1), var(--grn2));
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 0.95em; font-weight: 700; cursor: pointer; font-family: inherit;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 12px rgba(76,175,80,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .files-card-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(76,175,80,0.5); }
+  .files-card-btn:active { transform: scale(0.96); }
+  .files-card-btn.blue {
+    background: linear-gradient(135deg, var(--a1), var(--a2));
+    box-shadow: 0 4px 12px rgba(118,75,162,0.35);
+  }
+  .files-card-btn.blue:hover { box-shadow: 0 6px 18px rgba(118,75,162,0.5); }
+
+  .files-hint {
+    font-size: 0.78em; color: var(--text4); font-style: italic;
+    line-height: 1.5; margin-top: 12px; padding: 8px 12px;
+    background: var(--s4); border-radius: 8px;
+  }
+
+  /* ==== INSTALL ==== */
+  .install-modal { max-width: 440px; }
+  .install-hero { text-align: center; padding: 12px 0 20px; }
+  .install-hero-icon {
+    width: 88px; height: 88px; margin: 0 auto 18px; border-radius: 22px;
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.6em; color: #fff; font-weight: 800;
+    box-shadow: 0 12px 32px rgba(118,75,162,0.45);
+    animation: heroFloat 3s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+  }
+  .install-hero-title { font-size: 1.5em; font-weight: 800; color: var(--text); margin-bottom: 8px; line-height: 1.25; }
+  .install-hero-sub { font-size: 0.95em; color: var(--text2); line-height: 1.5; margin-bottom: 20px; }
+  .install-hero-features { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .install-feat {
+    padding: 8px 14px; background: var(--s1); border-radius: 20px;
+    font-size: 0.82em; font-weight: 600; color: var(--text2);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .install-big-btn {
+    width: 100%; padding: 18px 24px;
+    background: linear-gradient(135deg, var(--grn1), var(--grn2));
+    color: #fff; border: none; border-radius: 14px;
+    font-size: 1.1em; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: 0 8px 24px rgba(76,175,80,0.45);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    position: relative; overflow: hidden;
+  }
+  .install-big-btn::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: btnSweep 2.5s ease-in-out infinite;
+  }
+  @keyframes btnSweep { 0%, 70% { left: -100%; } 100% { left: 100%; } }
+  .install-big-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 32px rgba(76,175,80,0.6); }
+  .install-big-btn:active { transform: scale(0.96); }
+  .install-big-btn .ico { font-size: 1.3em; animation: iconBounce 2s ease-in-out infinite; }
+  @keyframes iconBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .install-later-btn {
+    width: 100%; padding: 12px; background: transparent; border: none;
+    color: var(--text3); font-size: 0.9em; cursor: pointer; font-family: inherit;
+    margin-top: 8px; border-radius: 10px; transition: background 0.2s;
+  }
+  .install-later-btn:hover { background: var(--s1); color: var(--text2); }
+  .install-tip {
+    margin-top: 16px; padding: 12px 14px; background: #e3f2fd; border-radius: 10px;
+    font-size: 0.82em; color: #0d47a1; line-height: 1.5; border-left: 3px solid #2196f3;
+  }
+  [data-theme="dark"] .install-tip { background: #1e3a5a; color: #60a5fa; }
+  .install-tip b { color: #1565c0; }
+  [data-theme="dark"] .install-tip b { color: #93c5fd; }
+  .install-manual-steps { list-style: none; counter-reset: st; margin: 14px 0; }
+  .install-manual-steps li {
+    counter-increment: st; position: relative; padding: 12px 12px 12px 46px;
+    margin-bottom: 8px; background: var(--s1); border-radius: 10px;
+    font-size: 0.88em; color: var(--text); line-height: 1.45;
+  }
+  .install-manual-steps li::before {
+    content: counter(st); position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff;
+    font-weight: 700; font-size: 0.85em; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(118,75,162,0.35);
+  }
+  .install-manual-steps b { color: var(--at); }
+  .install-success { text-align: center; padding: 30px 20px; }
+  .install-success-icon {
+    width: 80px; height: 80px; margin: 0 auto 16px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--grn1), var(--grn2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4em; color: #fff; box-shadow: 0 8px 24px rgba(76,175,80,0.4);
+    animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes successBounce { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  .install-success h3 { font-size: 1.3em; color: var(--text); margin-bottom: 8px; }
+  .install-success p { color: var(--text2); font-size: 0.95em; line-height: 1.5; }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translate(-50%, -100px);
+    background: linear-gradient(135deg, #4caf50, #66bb6a); color: #fff;
+    padding: 12px 22px; border-radius: 12px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(76,175,80,0.45); z-index: 9999;
+    font-size: 0.92em; opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: linear-gradient(135deg, #f44336, #e53935); box-shadow: 0 10px 30px rgba(244,67,54,0.45); }
+
+  .confetti-piece {
+    position: fixed; top: -15px; width: 10px; height: 14px; z-index: 9999;
+    pointer-events: none; animation: confettiFall 2.5s cubic-bezier(0.15, 0.6, 0.6, 1) forwards;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(105vh) rotate(900deg); opacity: 0; } }
+
+  @media (max-width: 640px) {
+    .controls { position: static; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .lang-select { max-width: 110px; font-size: 0.78em; }
+    .header h1 { font-size: 1.5em; }
+  }
+  @media (max-width: 480px) {
+    body { padding: 10px; }
+    .widget { padding: 18px; }
+    .icon-btn { width: 36px; height: 36px; font-size: 1em; }
+    .sl-time-row { grid-template-columns: 1fr; }
+    .install-hero-icon { width: 72px; height: 72px; font-size: 2.2em; }
+    .install-hero-title { font-size: 1.25em; }
+    .header h1 { font-size: 1.35em; }
+  }
+</style>
+</head>
+<body>
+<div class="widget" id="widgetRoot">
+  <div class="header">
+    <h1><span class="brand">Schoolpro</span></h1>
+    <div class="controls">
+      <select id="langSelect" class="lang-select"></select>
+      <button class="icon-btn install" id="installBtn" title="Установить">📲</button>
+      <button class="icon-btn files" id="filesBtn" title="Перенос расписания">🔄</button>
+      <a class="icon-btn diary" id="diaryBtn" target="_blank" rel="noopener" title="Дневник">📓</a>
+      <button class="icon-btn" id="themeBtn" title="Тема">🌙</button>
+      <button class="icon-btn settings" id="settingsBtn" title="Настройки">⚙️</button>
+    </div>
+    <p id="subtitle"></p>
+  </div>
+
+  <div id="banner" class="banner"></div>
+  <div class="days" id="mainDays"></div>
+  <div id="content"></div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note" id="modalNote"></div>
+      <div id="modalDates"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settingsOverlay" class="modal-overlay">
+  <div class="modal settings-modal">
+    <div class="modal-head">
+      <h2 id="settingsTitle"></h2>
+      <button class="modal-close" id="settingsCloseBtn">✕</button>
+    </div>
+    <div class="settings-tabs" id="settingsTabs"></div>
+    <div class="settings-content" id="settingsContent"></div>
+    <div class="settings-footer" id="settingsFooter">
+      <button class="btn btn-reset" id="settingsResetBtn"></button>
+      <div class="spacer"></div>
+      <button class="btn btn-cancel" id="settingsCancelBtn"></button>
+      <button class="btn btn-save" id="settingsSaveBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div id="installOverlay" class="modal-overlay">
+  <div class="modal install-modal">
+    <div class="modal-head">
+      <h2 id="installTitle"></h2>
+      <button class="modal-close" id="installCloseBtn">✕</button>
+    </div>
+    <div class="modal-body" id="installBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ========== ПЕРЕВОДЫ ========== */
+const L = {
+  ru: {
+    name: '🇷🇺 Русский', locale: 'ru-RU',
+    subtitle: 'Расписание · время по МСК · нажми на урок',
+    diary: 'Дневник Госуслуги',
+    filesBtnTitle: 'Перенос расписания между устройствами',
+    days: { monday:'Понедельник', tuesday:'Вторник', wednesday:'Среда', thursday:'Четверг', friday:'Пятница', saturday:'Суббота' },
+    short: { monday:'Пн', tuesday:'Вт', wednesday:'Ср', thursday:'Чт', friday:'Пт', saturday:'Сб' },
+    phrase: { monday:'понедельникам', tuesday:'вторникам', wednesday:'средам', thursday:'четвергам', friday:'пятницам', saturday:'субботам' },
+    prep: 'по', and: 'и',
+    bannerCurrent: (e,s,end,rem) => `<span class="big">${e} Сейчас: ${s}</span><span class="sub">Закончится в ${end} · осталось ${rem}</span>`,
+    bannerNext: (e,s,start,until,end) => `<span class="big">${e} Скоро: ${s} в ${start}</span><span class="sub">Начнётся через ${until} · закончится в ${end}</span>`,
+    bannerDone: '<span class="big">✅ Уроки закончились</span>',
+    bannerWeekend: '<span class="big">🎉 Выходной</span>',
+    bannerNotime: '<span class="big">📝 Только домашка</span>',
+    suffix: '— все даты', nextBadge: 'ближайшее',
+    note: (s,dp,st,en) => `${s} проходит ${dp} в ${st}—${en}`,
+    noteHw: (s,dp,txt) => `${s} — ${dp}. Задание: ${txt}`,
+    empty: 'Уроков нет — добавь в настройках ⚙️',
+    hintDates: 'даты', hintAll: 'все даты',
+    cdEnd: '⏱ Закончится через', cdStart: '⏰ Начнётся через',
+    cdAtEnd: 'в', cdAtStart: 'в',
+    cfg: {
+      title: '⚙️ Настройки', reset: '↺ Сбросить', cancel: 'Отмена', save: '💾 Сохранить',
+      savedToast: '✅ Сохранено!',
+      resetConfirm: 'Сбросить к стандартному расписанию?',
+      one: 'урок', few: 'урока', many: 'уроков',
+      subject: 'Предмет', type: 'Тип',
+      typeTime: 'Урок со временем', typeHw: 'Домашнее задание',
+      start: 'Начало', end: 'Конец',
+      note: 'Примечание', hwText: 'Текст задания',
+      add: '+ Добавить урок', noLessons: 'Нет уроков',
+      newSubject: 'Новый предмет',
+      repeats: '🔁', sport: '⚽',
+      recurringBox: 'На все даты (каждую неделю)',
+      filesTab: '🔄 Перенос'
+    },
+    files: {
+      title: '🔄 Перенос расписания',
+      introAuto: '💾 <b>Расписание сохраняется автоматически</b> в браузере — и в <code>localStorage</code>, и в <b>cookie</b>. Закроешь страницу — откроешь снова, всё будет на месте. Ничего вручную делать не нужно.<br><br>📤 <b>Перенос на другое устройство:</b> сохрани файл здесь → перекинь файл на телефон/компьютер (Telegram, почта, флешка) → загрузи файл там. Всё расписание переедет.',
+      statusOk: '✅ Автосохранение работает · последнее: {time} · {ls} + {ck}',
+      statusOkLS: 'localStorage',
+      statusOkCK: 'cookie',
+      statusOnlyLS: '✅ Автосохранение работает · последнее: {time} · только localStorage (cookie недоступны)',
+      statusOnlyCK: '⚠️ localStorage недоступен, работает только cookie · последнее: {time}',
+      statusFail: '⚠️ Автосохранение не работает (localStorage и cookie заблокированы). Используй файл для переноса.',
+      statusFileProto: '⚠️ Открыто как локальный файл (file://). Автосохранение может не работать. Используй сохранение в файл.',
+      exportTitle: 'Сохранить в файл',
+      exportDesc: 'Скачает JSON-файл <code>schoolpro-schedule-YYYY-MM-DD.json</code> в «Загрузки». Отправь его себе в Telegram или на почту — и загрузи на другом устройстве.',
+      exportBtn: '💾 Сохранить в файл',
+      exportToast: '✅ Файл сохранён: {name}',
+      exportToastFallback: '✅ Файл скачан в «Загрузки»',
+      exportError: '❌ Не удалось сохранить: {err}',
+      importTitle: 'Загрузить из файла',
+      importDesc: 'Выбери JSON-файл, который ты сохранил на другом устройстве. Текущее расписание заменится содержимым файла.',
+      importBtn: '📂 Загрузить из файла',
+      importToast: '✅ Расписание загружено из файла',
+      importError: '❌ Ошибка в файле: {err}',
+      importConfirm: 'Заменить текущее расписание содержимым файла?',
+      dragHint: '💡 Можно просто перетащить JSON-файл в окно — расписание загрузится автоматически.',
+      hintFSA: '💡 <b>Chrome / Edge:</b> при сохранении откроется окно выбора папки. Выбери, куда сохранить. <b>На телефоне</b> файл скачается в «Загрузки».',
+      hintFallback: '💡 Файл скачается в папку «Загрузки». Оттуда его можно отправить в Telegram, на почту или перекинуть по кабелю.'
+    },
+    install: {
+      btnTitle: 'Установить', title: '📲 Установить Schoolpro',
+      heroTitle: 'Установи Schoolpro',
+      heroSub: 'Приложение появится на главном экране телефона и будет открываться сразу как обычное приложение — без браузера и адресной строки',
+      feat1: '📱 На главном экране', feat2: '⚡ Открывается сразу', feat3: '🔒 Без браузера',
+      bigBtn: 'Установить', laterBtn: 'Позже',
+      installedTitle: 'Установлено!',
+      installedText: 'Schoolpro теперь на главном экране. Открой его оттуда — оно запустится как приложение.',
+      iosTip: '<b>На iPhone:</b> нажми <b>«Поделиться»</b> (квадрат со стрелкой) внизу Safari → пролистай вниз → <b>«На экран „Домой"»</b>',
+      androidTip: '<b>На Android:</b> нажми <b>⋮</b> в правом верхнем углу Chrome → <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>',
+      desktopTip: '<b>На компьютере:</b> в Chrome нажми значок установки в адресной строке → <b>«Установить»</b>',
+      successText: '🎉 Готово! Schoolpro — на главном экране'
+    }
+  },
+  en: {
+    name: '🇬🇧 English', locale: 'en-US',
+    subtitle: 'Schedule · MSK time · tap a lesson',
+    diary: 'Gosuslugi Diary',
+    filesBtnTitle: 'Transfer schedule between devices',
+    days: { monday:'Monday', tuesday:'Tuesday', wednesday:'Wednesday', thursday:'Thursday', friday:'Friday', saturday:'Saturday' },
+    short: { monday:'Mon', tuesday:'Tue', wednesday:'Wed', thursday:'Thu', friday:'Fri', saturday:'Sat' },
+    phrase: { monday:'Mondays', tuesday:'Tuesdays', wednesday:'Wednesdays', thursday:'Thursdays', friday:'Fridays', saturday:'Saturdays' },
+    prep: 'on', and: 'and',
+    bannerCurrent: (e,s,end,rem) => `<span class="big">${e} Now: ${s}</span><span class="sub">Ends at ${end} · ${rem} left</span>`,
+    bannerNext: (e,s,start,until,end) => `<span class="big">${e} Soon: ${s} at ${start}</span><span class="sub">Starts in ${until} · ends at ${end}</span>`,
+    bannerDone: '<span class="big">✅ Lessons are over</span>',
+    bannerWeekend: '<span class="big">🎉 Weekend</span>',
+    bannerNotime: '<span class="big">📝 Homework only</span>',
+    suffix: '— all dates', nextBadge: 'next',
+    note: (s,dp,st,en) => `${s} takes place ${dp} at ${st}—${en}`,
+    noteHw: (s,dp,txt) => `${s} — ${dp}. Assignment: ${txt}`,
+    empty: 'No lessons — add in settings ⚙️',
+    hintDates: 'dates', hintAll: 'all dates',
+    cdEnd: '⏱ Ends in', cdStart: '⏰ Starts in',
+    cdAtEnd: 'at', cdAtStart: 'at',
+    cfg: {
+      title: '⚙️ Settings', reset: '↺ Reset', cancel: 'Cancel', save: '💾 Save',
+      savedToast: '✅ Saved!',
+      resetConfirm: 'Reset to default schedule?',
+      one: 'lesson', few: 'lessons', many: 'lessons',
+      subject: 'Subject', type: 'Type',
+      typeTime: 'Timed lesson', typeHw: 'Homework',
+      start: 'Start', end: 'End',
+      note: 'Note', hwText: 'Assignment text',
+      add: '+ Add lesson', noLessons: 'No lessons',
+      newSubject: 'New subject',
+      repeats: '🔁', sport: '⚽',
+      recurringBox: 'On all dates (every week)',
+      filesTab: '🔄 Transfer'
+    },
+    files: {
+      title: '🔄 Transfer schedule',
+      introAuto: '💾 <b>Schedule is saved automatically</b> in browser — both in <code>localStorage</code> and <b>cookie</b>. Close the page — reopen, everything stays. No manual action needed.<br><br>📤 <b>Transfer to another device:</b> save file here → send file to phone/computer (Telegram, email, USB drive) → load the file there. All schedule moves.',
+      statusOk: '✅ Auto-save works · last: {time} · {ls} + {ck}',
+      statusOkLS: 'localStorage',
+      statusOkCK: 'cookie',
+      statusOnlyLS: '✅ Auto-save works · last: {time} · localStorage only (cookie unavailable)',
+      statusOnlyCK: '⚠️ localStorage unavailable, cookie only · last: {time}',
+      statusFail: '⚠️ Auto-save does not work (localStorage and cookie blocked). Use file for transfer.',
+      statusFileProto: '⚠️ Opened as local file (file://). Auto-save may not work. Use file export.',
+      exportTitle: 'Save to file',
+      exportDesc: 'Downloads JSON file <code>schoolpro-schedule-YYYY-MM-DD.json</code> to Downloads. Send it to yourself via Telegram or email — and load on another device.',
+      exportBtn: '💾 Save to file',
+      exportToast: '✅ File saved: {name}',
+      exportToastFallback: '✅ File downloaded to Downloads',
+      exportError: '❌ Failed to save: {err}',
+      importTitle: 'Load from file',
+      importDesc: 'Select a JSON file you saved on another device. The current schedule will be replaced with file contents.',
+      importBtn: '📂 Load from file',
+      importToast: '✅ Schedule loaded from file',
+      importError: '❌ File error: {err}',
+      importConfirm: 'Replace current schedule with file contents?',
+      dragHint: '💡 You can also drag a JSON file into the window — the schedule loads automatically.',
+      hintFSA: '💡 <b>Chrome / Edge:</b> clicking Save opens a folder picker. Choose where to save. <b>On phone</b> the file downloads to Downloads folder.',
+      hintFallback: '💡 File downloads to Downloads folder. From there you can send it to Telegram, email or copy via cable.'
+    },
+    install: {
+      btnTitle: 'Install', title: '📲 Install Schoolpro',
+      heroTitle: 'Install Schoolpro',
+      heroSub: 'The app will appear on your home screen and open immediately like a normal app — no browser, no address bar',
+      feat1: '📱 On home screen', feat2: '⚡ Opens instantly', feat3: '🔒 No browser',
+      bigBtn: 'Install', laterBtn: 'Later',
+      installedTitle: 'Installed!',
+      installedText: 'Schoolpro is now on your home screen. Open it from there — it will launch like an app.',
+      iosTip: '<b>On iPhone:</b> tap <b>Share</b> (square with arrow) at the bottom of Safari → scroll down → <b>Add to Home Screen</b>',
+      androidTip: '<b>On Android:</b> tap <b>⋮</b> in the top right of Chrome → <b>Install app</b> or <b>Add to Home screen</b>',
+      desktopTip: '<b>On desktop:</b> in Chrome, click the install icon in the address bar → <b>Install</b>',
+      successText: '🎉 Done! Schoolpro is on your home screen'
+    }
+  }
+};
+
+/* ========== ДАННЫЕ ========== */
+const STORAGE = 'scolpro_v8';
+const COOKIE_KEY = 'scolpro_schedule';
+const LANG_KEY = 'scolpro_lang';
+const THEME_KEY = 'scolpro_theme';
+const ONBOARD_KEY = 'scolpro_onboard_shown';
+const LAST_SAVE_KEY = 'scolpro_last_save';
+const DIARY_URL = 'https://myschool.edu.ru/';
+
+const DEFAULT = {
+  monday: { lessons: [
+    { subject: "«Разговоры о важном»", type: "time", startTime: "08:00", endTime: "08:40", detail: "разговоры о самом не важном" },
+    { subject: "Изобразительное искусство", type: "time", startTime: "08:55", endTime: "09:35" },
+    { subject: "Математика", type: "time", startTime: "09:55", endTime: "10:35" },
+    { subject: "Русский язык", type: "time", startTime: "10:55", endTime: "11:35" },
+    { subject: "Литература", type: "time", startTime: "11:55", endTime: "12:35" },
+    { subject: "История", type: "time", startTime: "12:50", endTime: "13:30" },
+    { subject: "Каратэ", type: "time", startTime: "19:00", endTime: "20:00", recurring: true, emoji: '🥋' }
+  ]},
+  tuesday: { lessons: [
+    { subject: "География", type: "time", startTime: "08:00", endTime: "08:40" },
+    { subject: "Иностранный (английский) язык", type: "time", startTime: "08:55", endTime: "09:35" },
+    { subject: "Русский язык", type: "time", startTime: "09:55", endTime: "10:35" },
+    { subject: "Математика", type: "time", startTime: "10:55", endTime: "11:35" },
+    { subject: "Родной (татарский) язык", type: "time", startTime: "11:55", endTime: "12:35" },
+    { subject: "Функциональная грамотность", type: "time", startTime: "12:50", endTime: "13:30" }
+  ]},
+  wednesday: { lessons: [
+    { subject: "Русский язык", type: "time", startTime: "08:00", endTime: "08:40" },
+    { subject: "Физическая культура", type: "time", startTime: "08:55", endTime: "09:35" },
+    { subject: "История", type: "time", startTime: "09:55", endTime: "10:35" },
+    { subject: "Математика", type: "time", startTime: "10:55", endTime: "11:35" },
+    { subject: "Русский язык", type: "time", startTime: "11:55", endTime: "12:35" },
+    { subject: "Труд (технология)", type: "time", startTime: "12:50", endTime: "13:30" }
+  ]},
+  thursday: { lessons: [
+    { subject: "Иностранный (английский) язык", type: "time", startTime: "08:00", endTime: "08:40" },
+    { subject: "История", type: "time", startTime: "08:55", endTime: "09:35" },
+    { subject: "Литература", type: "time", startTime: "09:55", endTime: "10:35" },
+    { subject: "Русский язык", type: "time", startTime: "10:55", endTime: "11:35" },
+    { subject: "Математика", type: "time", startTime: "11:55", endTime: "12:35" },
+    { subject: "Русский язык", type: "time", startTime: "12:50", endTime: "13:30" },
+    { subject: "Футбол", type: "time", startTime: "20:00", endTime: "21:00", recurring: true, emoji: '⚽', sport: true }
+  ]},
+  friday: { lessons: [
+    { subject: "Физическая культура", type: "time", startTime: "08:00", endTime: "08:40" },
+    { subject: "Труд (технология)", type: "time", startTime: "08:55", endTime: "09:35" },
+    { subject: "Биология", type: "time", startTime: "09:55", endTime: "10:35", detail: "12 параграф, читать, учить" },
+    { subject: "Литература", type: "time", startTime: "10:55", endTime: "11:35", detail: "вопрос 1 на стр. 232" },
+    { subject: "Родная (татарская) литература", type: "time", startTime: "11:55", endTime: "12:35" },
+    { subject: "Математика", type: "time", startTime: "12:50", endTime: "13:30", detail: "№5.332, №5.344" },
+    { subject: "Каратэ", type: "time", startTime: "19:00", endTime: "20:00", recurring: true, emoji: '🥋' }
+  ]},
+  saturday: { lessons: [
+    { subject: "Футбол", type: "time", startTime: "12:00", endTime: "13:00", recurring: true, emoji: '⚽', sport: true }
+  ]}
+};
+
+/* ========== СОСТОЯНИЕ ========== */
+const ALL_DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const VISIBLE = ['monday','tuesday','wednesday','thursday','friday','saturday'];
+
+let schedule = clone(DEFAULT);
+let editing = null;
+let curDay = 'monday';
+let cfgDay = 'monday';
+let cfgMode = 'schedule';
+let lang = 'ru';
+let theme = 'light';
+let deferredPrompt = null;
+let installState = 'idle';
+let isStandalone = false;
+let lastSaveTime = null;
+let hasFSASupport = typeof window.showSaveFilePicker === 'function';
+let saveStatus = { ls: false, ck: false, lastTime: null };
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function t() { return L[lang]; }
+function toMin(s) { const p = s.split(':'); return +p[0]*60 + +p[1]; }
+function nowMin() { const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; }
+function today() { return ALL_DAYS[new Date().getDay()]; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDur(m) {
+  const tot = Math.max(0, Math.round(m*60));
+  const h = Math.floor(tot/3600), mn = Math.floor((tot%3600)/60), s = tot%60;
+  const u = lang === 'ru' ? ['ч','мин','сек'] : ['h','min','sec'];
+  if (h > 0) return `${h} ${u[0]} ${mn} ${u[1]}`;
+  return `${mn} ${u[1]} ${s} ${u[2]}`;
+}
+function pluralLessons(n) {
+  const c = t().cfg;
+  if (lang === 'ru') {
+    const d = n%10, dd = n%100;
+    if (dd >= 11 && dd <= 19) return `${n} ${c.many}`;
+    if (d === 1) return `${n} ${c.one}`;
+    if (d >= 2 && d <= 4) return `${n} ${c.few}`;
+    return `${n} ${c.many}`;
+  }
+  return n === 1 ? `${n} ${c.one}` : `${n} ${c.many}`;
+}
+function fmtDate(d) { return d.toLocaleDateString(t().locale, { day:'numeric', month:'long', year:'numeric' }); }
+function fmtWeekday(d) { return d.toLocaleDateString(t().locale, { weekday:'long' }); }
+function getDetail(l) {
+  if (l.type === 'time') {
+    const tt = `${l.startTime}—${l.endTime}`;
+    return l.detail ? `${tt} · ${l.detail}` : tt;
+  }
+  return l.detail || '';
+}
+function dayPhrase(keys) {
+  const tt = t();
+  const j = keys.map(k => tt.phrase[k]).join(' ' + tt.and + ' ');
+  return tt.prep ? `${tt.prep} ${j}` : j;
+}
+function fmtTimeShort(d) {
+  return d.toLocaleTimeString(t().locale, { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ========== COOKIE-ФУНКЦИИ ========== */
+function setCookie(name, value, days) {
+  try {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/; SameSite=Lax';
+    return document.cookie.indexOf(name + '=') !== -1;
+  } catch (e) { return false; }
+}
+function getCookie(name) {
+  try {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch (e) { return null; }
+}
+
+/* ========== ХРАНИЛИЩЕ ========== */
+function loadAll() {
+  let loaded = false;
+  try {
+    const s = localStorage.getItem(STORAGE);
+    if (s) {
+      const p = JSON.parse(s);
+      if (p && p.monday) { schedule = p; loaded = true; saveStatus.ls = true; }
+    }
+  } catch(e) {}
+  if (!loaded) {
+    try {
+      const ck = getCookie(COOKIE_KEY);
+      if (ck) {
+        const p = JSON.parse(ck);
+        if (p && p.monday) { schedule = p; loaded = true; saveStatus.ck = true; }
+      }
+    } catch(e) {}
+  }
+  try { const l = localStorage.getItem(LANG_KEY); if (l && L[l]) lang = l; } catch(e) {
+    try { const lc = getCookie('scolpro_lang'); if (lc && L[lc]) lang = lc; } catch(e2) {}
+  }
+  try { const th = localStorage.getItem(THEME_KEY); if (th) theme = th; } catch(e) {}
+  try {
+    const ls = localStorage.getItem(LAST_SAVE_KEY);
+    if (ls) { lastSaveTime = parseInt(ls); saveStatus.lastTime = lastSaveTime; }
+  } catch(e) {}
+  try {
+    localStorage.setItem('__test', '1');
+    localStorage.removeItem('__test');
+    saveStatus.ls = true;
+  } catch(e) { saveStatus.ls = false; }
+  try {
+    document.cookie = '__test=1; path=/';
+    if (document.cookie.indexOf('__test=1') !== -1) {
+      saveStatus.ck = true;
+      document.cookie = '__test=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+    }
+  } catch(e) { saveStatus.ck = false; }
+}
+
+function saveSchedule() {
+  const json = JSON.stringify(schedule);
+  let lsOK = false, ckOK = false;
+  try { localStorage.setItem(STORAGE, json); lsOK = true; } catch(e) { lsOK = false; }
+  try {
+    if (json.length < 3800) ckOK = setCookie(COOKIE_KEY, json, 365);
+    else ckOK = false;
+  } catch(e) { ckOK = false; }
+  saveStatus.ls = lsOK;
+  saveStatus.ck = ckOK;
+  lastSaveTime = Date.now();
+  saveStatus.lastTime = lastSaveTime;
+  try { localStorage.setItem(LAST_SAVE_KEY, String(lastSaveTime)); } catch(e) {}
+}
+
+/* ========== PWA ========== */
+function registerPWA() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#764ba2"/><stop offset="1" stop-color="#667eea"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#g)"/><text x="256" y="352" font-family="Arial,Helvetica,sans-serif" font-size="280" font-weight="800" text-anchor="middle" fill="white">S</text></svg>`;
+    const iconData = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+    const manifest = {
+      name: 'Schoolpro — Расписание', short_name: 'Schoolpro',
+      description: 'Расписание уроков с живым таймером',
+      start_url: location.href.split('#')[0],
+      scope: location.href.substring(0, location.href.lastIndexOf('/') + 1),
+      display: 'standalone', orientation: 'portrait',
+      background_color: '#764ba2', theme_color: '#764ba2',
+      icons: [
+        { src: iconData, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+        { src: iconData, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+        { src: iconData, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestURL;
+    document.head.appendChild(link);
+
+    const tc = document.createElement('meta');
+    tc.name = 'theme-color';
+    tc.content = '#764ba2';
+    document.head.appendChild(tc);
+
+    [
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-title', content: 'Schoolpro' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      { name: 'mobile-web-app-capable', content: 'yes' }
+    ].forEach(m => {
+      const el = document.createElement('meta');
+      el.name = m.name; el.content = m.content;
+      document.head.appendChild(el);
+    });
+
+    const touchIcon = document.createElement('link');
+    touchIcon.rel = 'apple-touch-icon';
+    touchIcon.href = iconData;
+    document.head.appendChild(touchIcon);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+              if (res && res.status === 200 && res.type === 'basic') {
+                const clone = res.clone();
+                caches.open('scolpro-cache').then(c => c.put(e.request, clone));
+              }
+              return res;
+            }).catch(() => caches.match(e.request)))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swURL = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swURL).catch(() => {});
+    }
+  } catch(e) { console.warn('PWA error:', e); }
+}
+function checkStandalone() {
+  isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                 window.navigator.standalone === true ||
+                 document.referrer.includes('android-app://');
+  return isStandalone;
+}
+function detectOS() {
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallBtn();
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  installState = 'installed';
+  updateInstallBtn();
+  showToast(t().install.successText);
+  confetti();
+});
+function updateInstallBtn() {
+  const btn = document.getElementById('installBtn');
+  if (!btn) return;
+  if (isStandalone || installState === 'installed') btn.classList.remove('visible');
+  else btn.classList.add('visible');
+}
+
+/* ========== ТЕМА ========== */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
+  applyTheme();
+}
+
+/* ========== РАСЧЁТ ========== */
+function timedLessons(day) {
+  const d = schedule[day]; if (!d) return [];
+  return d.lessons.filter(l => l.type === 'time')
+    .map(l => ({
+      subject: l.subject, start: toMin(l.startTime), end: toMin(l.endTime),
+      startStr: l.startTime, endStr: l.endTime,
+      emoji: l.emoji || null, recurring: !!l.recurring
+    })).sort((a,b) => a.start - b.start);
+}
+function getStatus() {
+  const dk = today(), now = nowMin(), ls = timedLessons(dk);
+  for (const l of ls) if (now >= l.start && now < l.end) return { type:'current', lesson:l, remaining:l.end-now, dayKey:dk };
+  for (const l of ls) if (now < l.start) return { type:'next', lesson:l, until:l.start-now, dayKey:dk };
+  if (!schedule[dk] || schedule[dk].lessons.length === 0) return { type:'weekend', dayKey:dk };
+  return { type:'done', dayKey:dk };
+}
+
+/* ========== РЕНДЕР ========== */
+function renderDays() {
+  const tt = t();
+  const el = document.getElementById('mainDays');
+  el.innerHTML = VISIBLE.map(dk =>
+    `<button class="day-btn${dk===curDay?' active':''}" data-day="${dk}">${tt.short[dk]}</button>`
+  ).join('');
+  el.querySelectorAll('.day-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      curDay = b.dataset.day;
+      document.querySelectorAll('.day-btn').forEach(x => x.classList.toggle('active', x.dataset.day === curDay));
+      renderDay(curDay);
+    });
+  });
+}
+function renderDay(dayKey) {
+  const d = schedule[dayKey];
+  const tt = t();
+  const content = document.getElementById('content');
+  if (!d) { content.innerHTML = ''; return; }
+  const st = getStatus(), nm = nowMin(), tk = today();
+  let html = `<div class="day-title">${tt.days[dayKey]}</div>`;
+  if (d.lessons.length === 0) {
+    html += `<div class="empty">${tt.empty}</div>`;
+  } else {
+    d.lessons.forEach((l, i) => {
+      let extra = '';
+      if (l.type === 'time' && dayKey === tk) {
+        const sm = toMin(l.startTime), em = toMin(l.endTime);
+        if (nm >= sm && nm < em) extra = ' current';
+        else if (st.type === 'next' && st.lesson.startStr === l.startTime && st.lesson.subject === l.subject) extra = ' next';
+      }
+      const cls = (l.recurring ? ' recurring' : '') + (l.sport ? ' sport' : '') + (l.type === 'time' ? ' clickable' : '');
+      const hint = l.type === 'time' ? ` <span class="hint">📅 ${l.recurring ? tt.hintAll : tt.hintDates}</span>` : '';
+      const emoji = l.emoji ? l.emoji + ' ' : '';
+      const detail = getDetail(l);
+      const cd = extra.includes('current') || extra.includes('next') ? `<div class="live-countdown"></div>` : '';
+      html += `<div class="lesson${extra}${cls}" data-day="${dayKey}" data-index="${i}">
+        <div class="num">${i+1}</div>
+        <div class="info">
+          <div class="subject">${emoji}${esc(l.subject)}${hint}</div>
+          <div class="detail ${l.type}">${esc(detail)}</div>
+          ${cd}
+        </div>
+      </div>`;
+    });
+  }
+  content.innerHTML = html;
+  updateCountdowns();
+}
+function updateCountdowns() {
+  const now = nowMin(), tk = today(), tt = t();
+  document.querySelectorAll('.lesson.current').forEach(c => {
+    if (c.dataset.day !== tk) return;
+    const l = schedule[tk].lessons[+c.dataset.index];
+    if (!l || l.type !== 'time') return;
+    const rem = Math.max(0, toMin(l.endTime) - now);
+    const cd = c.querySelector('.live-countdown'); if (!cd) return;
+    cd.className = 'live-countdown ' + (rem*60 <= 60 ? 'red' : rem*60 <= 300 ? 'yellow' : 'green');
+    cd.innerHTML = `${tt.cdEnd} ${fmtDur(rem)} <span style="opacity:.7">(${tt.cdAtEnd} ${l.endTime})</span>`;
+  });
+  document.querySelectorAll('.lesson.next').forEach(c => {
+    if (c.dataset.day !== tk) return;
+    const l = schedule[tk].lessons[+c.dataset.index];
+    if (!l || l.type !== 'time') return;
+    const un = Math.max(0, toMin(l.startTime) - now);
+    const cd = c.querySelector('.live-countdown'); if (!cd) return;
+    cd.className = 'live-countdown ' + (un*60 <= 60 ? 'yellow' : 'orange');
+    cd.innerHTML = `${tt.cdStart} ${fmtDur(un)} <span style="opacity:.7">(${tt.cdAtStart} ${l.startTime})</span>`;
+  });
+}
+let lastSig = '';
+function updateBanner() {
+  const st = getStatus(), tt = t();
+  const el = document.getElementById('banner');
+  let html = '', muted = false, sig = st.type;
+  if (st.type === 'current') {
+    sig += ':' + st.lesson.subject;
+    const e = st.lesson.emoji || '🔴';
+    html = tt.bannerCurrent(e, st.lesson.subject, st.lesson.endStr, fmtDur(st.remaining));
+  } else if (st.type === 'next') {
+    sig += ':' + st.lesson.subject;
+    const e = st.lesson.emoji || '⏰';
+    html = tt.bannerNext(e, st.lesson.subject, st.lesson.startStr, fmtDur(st.until), st.lesson.endStr);
+  } else if (st.type === 'done') { html = tt.bannerDone; muted = true; }
+  else if (st.type === 'weekend') { html = tt.bannerWeekend; muted = true; }
+  else { html = tt.bannerNotime; muted = true; }
+  el.className = 'banner' + (muted ? ' muted' : '');
+  el.innerHTML = html;
+  if (sig !== lastSig) {
+    lastSig = sig;
+    if (curDay === today()) renderDay(curDay);
+  }
+  updateCountdowns();
+}
+
+/* ========== МОДАЛКА ДАТ ========== */
+function upcomingDates(dayKeys, timeRange, count) {
+  const now = new Date(), nm = now.getHours()*60 + now.getMinutes();
+  const all = [];
+  for (const dk of dayKeys) {
+    const target = ALL_DAYS.indexOf(dk);
+    const cur = now.getDay();
+    let diff = (target - cur + 7) % 7;
+    if (diff === 0 && timeRange && nm >= timeRange.end) diff = 7;
+    for (let i = 0; i < 15; i++) {
+      const d = new Date(now);
+      d.setDate(d.getDate() + diff + i*7);
+      all.push({ date: d, dayKey: dk });
+    }
+  }
+  all.sort((a,b) => a.date - b.date);
+  const seen = new Set(), res = [];
+  for (const it of all) {
+    const k = it.date.toISOString().split('T')[0];
+    if (!seen.has(k)) { seen.add(k); res.push(it); if (res.length >= count) break; }
+  }
+  return res;
+}
+function recurringDays(subject, type) {
+  const days = [];
+  for (const dk of ALL_DAYS) {
+    if (schedule[dk]?.lessons.some(l => l.subject === subject && l.type === type && l.recurring)) days.push(dk);
+  }
+  return days.length ? days : null;
+}
+function openDates(dayKey, idx) {
+  const tt = t(), l = schedule[dayKey].lessons[idx];
+  const rec = !!l.recurring, sp = !!l.sport, hw = l.type === 'hw';
+  const tr = l.type === 'time' ? { start: toMin(l.startTime), end: toMin(l.endTime), startStr: l.startTime, endStr: l.endTime } : null;
+  const emoji = l.emoji || (hw ? '📝' : '🔁');
+  const keys = rec ? (recurringDays(l.subject, l.type) || [dayKey]) : [dayKey];
+  const dp = dayPhrase(keys);
+  let note;
+  if (hw) note = tt.noteHw(esc(l.subject), `<b>${dp}</b>`, esc(l.detail || ''));
+  else note = tt.note(esc(l.subject), `<b>${dp}</b>`, tr.startStr, tr.endStr);
+  document.getElementById('modalTitle').textContent = `${emoji} ${l.subject} ${tt.suffix}`;
+  const ne = document.getElementById('modalNote');
+  ne.innerHTML = note;
+  ne.className = 'modal-note' + (rec ? ' recurring' : '') + (sp ? ' sport' : '') + (hw ? ' hw' : '');
+  const dates = upcomingDates(keys, hw ? null : tr, 12);
+  document.getElementById('modalDates').innerHTML = dates.map((it, i) => {
+    const nxt = i === 0;
+    const cls = (nxt ? ' next' : '') + (rec ? ' recurring' : '') + (sp ? ' sport' : '');
+    const right = hw
+      ? `<div class="di-time hw-text">📝 ${esc(l.detail || '—')}</div>`
+      : `<div class="di-time">${tr.startStr}—${tr.endStr}</div>`;
+    return `<div class="date-item${cls}">
+      <div>
+        <div class="di-day">${fmtDate(it.date)}${nxt ? `<span class="di-badge">${tt.nextBadge}</span>` : ''}</div>
+        <div class="di-weekday">${fmtWeekday(it.date)}</div>
+      </div>
+      ${right}
+    </div>`;
+  }).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+document.getElementById('content').addEventListener('click', e => {
+  const el = e.target.closest('.lesson.clickable');
+  if (!el) return;
+  openDates(el.dataset.day, +el.dataset.index);
+});
+document.getElementById('modalCloseBtn').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('open');
+});
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target.id === 'modalOverlay') document.getElementById('modalOverlay').classList.remove('open');
+});
+
+/* ========== НАСТРОЙКИ ========== */
+function openCfg() {
+  editing = clone(schedule);
+  cfgDay = curDay;
+  cfgMode = 'schedule';
+  renderCfgTabs();
+  renderCfgContent();
+  updateCfgLabels();
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+function updateCfgLabels() {
+  const c = t().cfg;
+  document.getElementById('settingsTitle').textContent = c.title;
+  document.getElementById('settingsResetBtn').textContent = c.reset;
+  document.getElementById('settingsCancelBtn').textContent = c.cancel;
+  document.getElementById('settingsSaveBtn').textContent = c.save;
+  document.getElementById('settingsFooter').style.display = cfgMode === 'files' ? 'none' : 'flex';
+}
+function closeCfg(save) {
+  const c = t().cfg;
+  if (save) {
+    const recMap = {};
+    for (const dk of ALL_DAYS) {
+      if (!editing[dk]) continue;
+      editing[dk].lessons.forEach(l => {
+        if (l.recurring) {
+          const k = l.subject + '||' + l.type;
+          if (!recMap[k]) recMap[k] = [];
+          if (!recMap[k].includes(dk)) recMap[k].push(dk);
+        }
+      });
+    }
+    for (const dk of ALL_DAYS) {
+      if (!editing[dk]) continue;
+      editing[dk].lessons.forEach(l => {
+        if (l.recurring) {
+          const k = l.subject + '||' + l.type;
+          if (recMap[k]) l.recurringDays = recMap[k];
+        }
+      });
+    }
+    schedule = clone(editing);
+    saveSchedule();
+    editing = null;
+    document.getElementById('settingsOverlay').classList.remove('open');
+    renderDay(curDay);
+    lastSig = '';
+    updateBanner();
+    showToast(c.savedToast);
+  } else {
+    editing = null;
+    document.getElementById('settingsOverlay').classList.remove('open');
+  }
+}
+function renderCfgTabs() {
+  const tt = t();
+  const el = document.getElementById('settingsTabs');
+  const dayTabs = VISIBLE.map(dk =>
+    `<button class="settings-tab${cfgMode==='schedule' && dk===cfgDay?' active':''}" data-day="${dk}" data-mode="day">${tt.short[dk]}</button>`
+  ).join('');
+  const filesTab = `<button class="settings-tab files-tab${cfgMode==='files'?' active':''}" data-mode="files">${tt.cfg.filesTab}</button>`;
+  el.innerHTML = dayTabs + filesTab;
+  el.querySelectorAll('.settings-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.dataset.mode === 'files') cfgMode = 'files';
+      else { cfgMode = 'schedule'; cfgDay = b.dataset.day; }
+      renderCfgTabs();
+      renderCfgContent();
+      updateCfgLabels();
+    });
+  });
+}
+function renderCfgContent() {
+  if (cfgMode === 'files') { renderFilesTab(); return; }
+  const c = t().cfg;
+  const el = document.getElementById('settingsContent');
+  const d = editing[cfgDay];
+  if (!d) { el.innerHTML = ''; return; }
+  let html = `<div class="settings-day-title">${t().days[cfgDay]}</div>`;
+  html += `<div class="settings-count"><button class="count-btn" data-act="dec" ${d.lessons.length===0?'disabled':''}>−</button><span>${pluralLessons(d.lessons.length)}</span><button class="count-btn" data-act="inc">+</button></div>`;
+  d.lessons.forEach((l, i) => {
+    const tagCls = l.recurring ? ' recurring' : (l.sport ? ' sport' : '');
+    const tagTxt = l.recurring ? c.repeats : (l.sport ? c.sport : '');
+    const dLabel = l.type === 'time' ? c.note : c.hwText;
+    const checked = l.recurring ? ' checked' : '';
+    html += `<div class="sl-card" data-index="${i}">
+      <div class="sl-head">
+        <div class="sl-num">${i+1}</div>
+        ${tagTxt ? `<span class="sl-tag${tagCls}">${tagTxt}</span>` : ''}
+        <button class="sl-delete">🗑</button>
+      </div>
+      <div class="sl-field"><label>${c.subject}</label><input type="text" class="sl-subject" value="${esc(l.subject||'')}"></div>
+      <div class="sl-field"><label>${c.type}</label><select class="sl-type"><option value="time"${l.type==='time'?' selected':''}>${c.typeTime}</option><option value="hw"${l.type==='hw'?' selected':''}>${c.typeHw}</option></select></div>
+      <div class="sl-time-fields"${l.type==='time'?'':' style="display:none"'}><div class="sl-field"><div class="sl-time-row"><div><label>${c.start}</label><input type="time" class="sl-start" value="${esc(l.startTime||'08:00')}"></div><div><label>${c.end}</label><input type="time" class="sl-end" value="${esc(l.endTime||'08:40')}"></div></div></div></div>
+      <div class="sl-field"><label class="sl-detail-label">${dLabel}</label><input type="text" class="sl-detail" value="${esc(l.detail||'')}"></div>
+      <label class="sl-recurring-row"><input type="checkbox" class="sl-recurring"${checked}><span class="sl-recurring-box">✓</span><span class="sl-recurring-label">${c.recurringBox}</span></label>
+    </div>`;
+  });
+  if (d.lessons.length === 0) html += `<div class="empty">${c.noLessons}</div>`;
+  html += `<button class="settings-add-btn">${c.add}</button>`;
+  el.innerHTML = html;
+  el.querySelectorAll('.count-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.dataset.act === 'inc') editing[cfgDay].lessons.push({ subject: c.newSubject, type: 'time', startTime: '08:00', endTime: '08:40' });
+      else if (b.dataset.act === 'dec' && editing[cfgDay].lessons.length) editing[cfgDay].lessons.pop();
+      renderCfgContent();
+    });
+  });
+  el.querySelectorAll('.sl-card').forEach((card, i) => {
+    const subj = card.querySelector('.sl-subject');
+    const type = card.querySelector('.sl-type');
+    const st = card.querySelector('.sl-start');
+    const en = card.querySelector('.sl-end');
+    const det = card.querySelector('.sl-detail');
+    const detLabel = card.querySelector('.sl-detail-label');
+    const tf = card.querySelector('.sl-time-fields');
+    const del = card.querySelector('.sl-delete');
+    const rec = card.querySelector('.sl-recurring');
+    subj.addEventListener('input', () => editing[cfgDay].lessons[i].subject = subj.value);
+    type.addEventListener('change', () => {
+      editing[cfgDay].lessons[i].type = type.value;
+      if (type.value === 'time') {
+        tf.style.display = '';
+        if (!editing[cfgDay].lessons[i].startTime) { editing[cfgDay].lessons[i].startTime = '08:00'; st.value = '08:00'; }
+        if (!editing[cfgDay].lessons[i].endTime) { editing[cfgDay].lessons[i].endTime = '08:40'; en.value = '08:40'; }
+        detLabel.textContent = c.note;
+      } else { tf.style.display = 'none'; detLabel.textContent = c.hwText; }
+    });
+    st.addEventListener('change', () => editing[cfgDay].lessons[i].startTime = st.value);
+    en.addEventListener('change', () => editing[cfgDay].lessons[i].endTime = en.value);
+    det.addEventListener('input', () => editing[cfgDay].lessons[i].detail = det.value);
+    rec.addEventListener('change', () => editing[cfgDay].lessons[i].recurring = rec.checked);
+    del.addEventListener('click', () => { editing[cfgDay].lessons.splice(i, 1); renderCfgContent(); });
+  });
+  const add = el.querySelector('.settings-add-btn');
+  if (add) add.addEventListener('click', () => {
+    editing[cfgDay].lessons.push({ subject: c.newSubject, type: 'time', startTime: '08:00', endTime: '08:40' });
+    renderCfgContent();
+    el.scrollTop = el.scrollHeight;
+  });
+}
+
+/* ========== ВКЛАДКА "ПЕРЕНОС" ========== */
+function renderFilesTab() {
+  const tt = t().files;
+  const el = document.getElementById('settingsContent');
+
+  let statusHTML;
+  const isFileProto = location.protocol === 'file:';
+  if (isFileProto && !saveStatus.ls && !saveStatus.ck) {
+    statusHTML = `<div class="files-status"><span class="dot"></span><span>${tt.statusFileProto}</span></div>`;
+  } else if (saveStatus.ls && saveStatus.ck) {
+    const timeStr = saveStatus.lastTime ? fmtTimeShort(new Date(saveStatus.lastTime)) : '—';
+    statusHTML = `<div class="files-status ok"><span class="dot"></span><span>${tt.statusOk.replace('{time}', timeStr).replace('{ls}', tt.statusOkLS).replace('{ck}', tt.statusOkCK)}</span></div>`;
+  } else if (saveStatus.ls) {
+    const timeStr = saveStatus.lastTime ? fmtTimeShort(new Date(saveStatus.lastTime)) : '—';
+    statusHTML = `<div class="files-status ok"><span class="dot"></span><span>${tt.statusOnlyLS.replace('{time}', timeStr)}</span></div>`;
+  } else if (saveStatus.ck) {
+    const timeStr = saveStatus.lastTime ? fmtTimeShort(new Date(saveStatus.lastTime)) : '—';
+    statusHTML = `<div class="files-status"><span class="dot"></span><span>${tt.statusOnlyCK.replace('{time}', timeStr)}</span></div>`;
+  } else {
+    statusHTML = `<div class="files-status"><span class="dot"></span><span>${tt.statusFail}</span></div>`;
+  }
+
+  const fsaHint = hasFSASupport ? tt.hintFSA : tt.hintFallback;
+
+  el.innerHTML = `
+    <div class="files-section">
+      <div class="files-intro">${tt.introAuto}</div>
+      ${statusHTML}
+
+      <div class="files-card">
+        <div class="files-card-title">
+          <span class="files-card-icon">📤</span>
+          <span>${tt.exportTitle}</span>
+        </div>
+        <div class="files-card-desc">${tt.exportDesc}</div>
+        <button class="files-card-btn" id="exportBtn">
+          <span>💾</span>
+          <span>${tt.exportBtn}</span>
+        </button>
+      </div>
+
+      <div class="files-card">
+        <div class="files-card-title">
+          <span class="files-card-icon">📥</span>
+          <span>${tt.importTitle}</span>
+        </div>
+        <div class="files-card-desc">${tt.importDesc}</div>
+        <button class="files-card-btn blue" id="importBtn">
+          <span>📂</span>
+          <span>${tt.importBtn}</span>
+        </button>
+      </div>
+
+      <div class="files-hint">${fsaHint}</div>
+      <div class="files-hint">${tt.dragHint}</div>
+    </div>
+  `;
+
+  document.getElementById('exportBtn').addEventListener('click', exportToFile);
+  document.getElementById('importBtn').addEventListener('click', importFromFile);
+}
+
+/* ========== ЭКСПОРТ В ФАЙЛ ========== */
+async function exportToFile() {
+  const tt = t().files;
+  const exportData = {
+    format: 'schoolpro-schedule',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    schedule: schedule
+  };
+  const json = JSON.stringify(exportData, null, 2);
+  const datePart = new Date().toISOString().slice(0, 10);
+  const fileName = `schoolpro-schedule-${datePart}.json`;
+
+  if (hasFSASupport) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(json);
+      await writable.close();
+      showToast(tt.exportToast.replace('{name}', handle.name || fileName));
+      confetti();
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+    showToast(tt.exportToastFallback);
+    confetti();
+  } catch (e) {
+    showToast(tt.exportError.replace('{err}', e.message), true);
+  }
+}
+
+/* ========== ИМПОРТ ИЗ ФАЙЛА ========== */
+async function importFromFile() {
+  const tt = t().files;
+  if (hasFSASupport) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      applyImportedData(text);
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.style.display = 'none';
+  document.body.appendChild(input);
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) { document.body.removeChild(input); return; }
+    try {
+      const text = await file.text();
+      applyImportedData(text);
+    } catch (e) {
+      showToast(tt.importError.replace('{err}', e.message), true);
+    }
+    document.body.removeChild(input);
+  };
+  input.click();
+}
+
+function applyImportedData(text) {
+  const tt = t().files;
+  try {
+    const data = JSON.parse(text);
+    let newSchedule;
+    if (data && data.schedule && data.schedule.monday) newSchedule = data.schedule;
+    else if (data && data.monday) newSchedule = data;
+    else throw new Error(lang === 'ru' ? 'неверный формат файла' : 'invalid file format');
+
+    if (!confirm(tt.importConfirm)) return;
+
+    schedule = newSchedule;
+    saveSchedule();
+    closeCfg(false);
+    renderDay(curDay);
+    lastSig = '';
+    updateBanner();
+    showToast(tt.importToast);
+    confetti();
+  } catch (e) {
+    showToast(tt.importError.replace('{err}', e.message), true);
+  }
+}
+
+/* ========== DRAG-N-DROP ========== */
+function setupDragDrop() {
+  const root = document.getElementById('widgetRoot');
+  let dragCounter = 0;
+  ['dragenter', 'dragover'].forEach(ev => {
+    document.addEventListener(ev, e => {
+      if (!e.dataTransfer?.types?.includes('Files')) return;
+      e.preventDefault();
+      if (ev === 'dragenter') dragCounter++;
+      root.classList.add('dragging');
+    });
+  });
+  document.addEventListener('dragleave', e => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    dragCounter--;
+    if (dragCounter <= 0) { dragCounter = 0; root.classList.remove('dragging'); }
+  });
+  document.addEventListener('drop', async e => {
+    if (!e.dataTransfer?.files?.length) return;
+    e.preventDefault();
+    dragCounter = 0;
+    root.classList.remove('dragging');
+    const file = e.dataTransfer.files[0];
+    if (!file.name.endsWith('.json')) {
+      showToast(lang === 'ru' ? '❌ Нужен JSON-файл' : '❌ JSON file required', true);
+      return;
+    }
+    try {
+      const text = await file.text();
+      applyImportedData(text);
+    } catch (e) {
+      showToast(t().files.importError.replace('{err}', e.message), true);
+    }
+  });
+}
+
+/* ========== ОТКРЫТИЕ ВКЛАДКИ ПЕРЕНОС ========== */
+function openFilesTab() {
+  editing = clone(schedule);
+  cfgMode = 'files';
+  renderCfgTabs();
+  renderFilesTab();
+  updateCfgLabels();
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+
+document.getElementById('settingsBtn').addEventListener('click', openCfg);
+document.getElementById('filesBtn').addEventListener('click', openFilesTab);
+document.getElementById('settingsCloseBtn').addEventListener('click', () => closeCfg(false));
+document.getElementById('settingsCancelBtn').addEventListener('click', () => closeCfg(false));
+document.getElementById('settingsSaveBtn').addEventListener('click', () => closeCfg(true));
+document.getElementById('settingsOverlay').addEventListener('click', e => {
+  if (e.target.id === 'settingsOverlay') closeCfg(false);
+});
+document.getElementById('settingsResetBtn').addEventListener('click', () => {
+  if (confirm(t().cfg.resetConfirm)) {
+    editing = clone(DEFAULT);
+    cfgDay = 'monday';
+    renderCfgTabs();
+    renderCfgContent();
+  }
+});
+
+/* ========== УСТАНОВКА ========== */
+function openInstall() { renderInstall(); document.getElementById('installOverlay').classList.add('open'); }
+function closeInstall() { document.getElementById('installOverlay').classList.remove('open'); }
+function renderInstall() {
+  const tt = t().install;
+  const body = document.getElementById('installBody');
+  document.getElementById('installTitle').textContent = tt.title;
+  if (installState === 'installed' || isStandalone) {
+    body.innerHTML = `<div class="install-success"><div class="install-success-icon">✓</div><h3>${tt.installedTitle}</h3><p>${tt.installedText}</p></div>`;
+    return;
+  }
+  if (deferredPrompt) {
+    body.innerHTML = `
+      <div class="install-hero">
+        <div class="install-hero-icon">S</div>
+        <div class="install-hero-title">${tt.heroTitle}</div>
+        <div class="install-hero-sub">${tt.heroSub}</div>
+        <div class="install-hero-features">
+          <span class="install-feat">${tt.feat1}</span>
+          <span class="install-feat">${tt.feat2}</span>
+          <span class="install-feat">${tt.feat3}</span>
+        </div>
+      </div>
+      <button class="install-big-btn" id="installBigBtn"><span class="ico">📲</span><span>${tt.bigBtn}</span></button>
+      <button class="install-later-btn" id="installLaterBtn">${tt.laterBtn}</button>
+    `;
+    document.getElementById('installBigBtn').addEventListener('click', doInstall);
+    document.getElementById('installLaterBtn').addEventListener('click', closeInstall);
+    return;
+  }
+  const os = detectOS();
+  let steps, tip;
+  if (os === 'ios') {
+    steps = ['Открой эту страницу в <b>Safari</b>', 'Нажми <b>«Поделиться»</b> внизу — квадрат со стрелкой вверх', 'Пролистай вниз → <b>«На экран „Домой"»</b>', 'Нажми <b>«Добавить»</b>', 'Готово — <b>Schoolpro</b> на главном экране!'];
+    tip = tt.iosTip;
+  } else if (os === 'android') {
+    steps = ['Открой эту страницу в <b>Chrome</b>', 'Нажми <b>⋮</b> в правом верхнем углу', 'Выбери <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>', 'Подтверди установку', 'Готово — <b>Schoolpro</b> на главном экране!'];
+    tip = tt.androidTip;
+  } else {
+    steps = ['В <b>Chrome</b> или <b>Edge</b> найди значок установки в адресной строке', 'Нажми <b>«Установить»</b>', 'Schoolpro откроется в отдельном окне как приложение', 'Готово!'];
+    tip = tt.desktopTip;
+  }
+  body.innerHTML = `
+    <div class="install-hero">
+      <div class="install-hero-icon">S</div>
+      <div class="install-hero-title">${tt.heroTitle}</div>
+      <div class="install-hero-sub">${tt.heroSub}</div>
+    </div>
+    <div class="install-tip">${tip}</div>
+    <ol class="install-manual-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <button class="install-big-btn" id="installBigBtn"><span class="ico">✓</span><span>${tt.installedTitle}</span></button>
+  `;
+  document.getElementById('installBigBtn').addEventListener('click', closeInstall);
+}
+async function doInstall() {
+  if (!deferredPrompt) return;
+  installState = 'installing';
+  try {
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    if (result.outcome === 'accepted') {
+      installState = 'installed';
+      showToast(t().install.successText);
+      confetti();
+      closeInstall();
+    } else installState = 'idle';
+    deferredPrompt = null;
+    updateInstallBtn();
+  } catch(e) { installState = 'idle'; }
+}
+document.getElementById('installBtn').addEventListener('click', openInstall);
+document.getElementById('installCloseBtn').addEventListener('click', closeInstall);
+document.getElementById('installOverlay').addEventListener('click', e => {
+  if (e.target.id === 'installOverlay') closeInstall();
+});
+
+/* ========== АВТООБОНБОРДИНГ ========== */
+function maybeShowOnboarding() {
+  if (isStandalone) return;
+  const shown = localStorage.getItem(ONBOARD_KEY) || getCookie('scolpro_onboard');
+  if (shown === '1') return;
+  setTimeout(() => {
+    if (isStandalone) return;
+    if (installState === 'installed') return;
+    try { localStorage.setItem(ONBOARD_KEY, '1'); } catch(e) {}
+    try { setCookie('scolpro_onboard', '1', 365); } catch(e) {}
+    openInstall();
+  }, 2500);
+}
+
+/* ========== TOAST ========== */
+let toastT = null;
+function showToast(msg, isError) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+function confetti() {
+  const colors = ['#764ba2','#667eea','#f093fb','#4facfe','#ffd700','#ff6b6b','#4caf50'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = Math.random() * 0.4 + 's';
+    el.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+    if (Math.random() > 0.5) el.style.borderRadius = '50%';
+    if (Math.random() > 0.7) el.style.width = '6px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+/* ========== ЯЗЫК ========== */
+function applyLang() {
+  const tt = t();
+  document.title = 'Schoolpro';
+  document.getElementById('subtitle').textContent = tt.subtitle;
+  document.getElementById('diaryBtn').title = tt.diary;
+  document.getElementById('filesBtn').title = tt.filesBtnTitle;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, lang); } catch(e) {}
+  try { setCookie('scolpro_lang', lang, 365); } catch(e) {}
+  applyLang();
+  if (document.getElementById('settingsOverlay').classList.contains('open') && editing) {
+    updateCfgLabels();
+    renderCfgTabs();
+    renderCfgContent();
+  }
+  if (document.getElementById('installOverlay').classList.contains('open')) renderInstall();
+  renderDays();
+  renderDay(curDay);
+  lastSig = '';
+  updateBanner();
+}
+
+/* ========== INIT ========== */
+registerPWA();
+checkStandalone();
+loadAll();
+applyTheme();
+applyLang();
+
+const langSel = document.getElementById('langSelect');
+langSel.innerHTML = Object.keys(L).map(k => `<option value="${k}">${L[k].name}</option>`).join('');
+langSel.value = lang;
+langSel.addEventListener('change', () => setLang(langSel.value));
+document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+
+curDay = schedule[today()] ? today() : 'monday';
+renderDays();
+renderDay(curDay);
+updateBanner();
+updateInstallBtn();
+setupDragDrop();
+
+setInterval(() => { updateBanner(); updateCountdowns(); }, 1000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkStandalone();
+    updateInstallBtn();
+  }
+});
+
+maybeShowOnboarding();
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.getElementById('modalOverlay').classList.remove('open');
+    closeCfg(false);
+    closeInstall();
+  }
+});
+</script>
+</body>
+</html>
